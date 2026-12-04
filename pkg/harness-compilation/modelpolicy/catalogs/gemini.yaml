@@ -35,3 +35,111 @@ models:
     model: gemini-3.5-flash-lite
   google/gemini-3.8-flash:
     model: gemini-3.8-flash
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.0-flash:
+    model: gemini-2.0-flash
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.0-flash-lite:
+    model: gemini-2.0-flash-lite
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.5-computer-use-preview-10-2025:
+    model: gemini-2.5-computer-use-preview-10-2025
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.5-flash-image:
+    model: gemini-2.5-flash-image
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.5-flash-lite:
+    model: gemini-2.5-flash-lite
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.5-flash-native-audio-preview-12-2025:
+    model: gemini-2.5-flash-native-audio-preview-12-2025
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.5-flash-preview-tts:
+    model: gemini-2.5-flash-preview-tts
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-2.5-pro-preview-tts:
+    model: gemini-2.5-pro-preview-tts
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3-pro-image:
+    model: gemini-3-pro-image
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.1-flash-image:
+    model: gemini-3.1-flash-image
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.1-flash-lite-image:
+    model: gemini-3.1-flash-lite-image
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.1-flash-lite-preview:
+    model: gemini-3.1-flash-lite-preview
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.1-flash-live-preview:
+    model: gemini-3.1-flash-live-preview
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.1-flash-tts-preview:
+    model: gemini-3.1-flash-tts-preview
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.5-live-translate-preview:
+    model: gemini-3.5-live-translate-preview
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.5-transcribe:
+    model: gemini-3.5-transcribe
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.5-transcribe-live:
+    model: gemini-3.5-transcribe-live
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.6-flash:
+    model: gemini-3.6-flash
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.8-flash-lite-tts:
+    model: gemini-3.8-flash-lite-tts
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.8-flash-tts:
+    model: gemini-3.8-flash-tts
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.8-live:
+    model: gemini-3.8-live
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-3.8-live-extended-thinking:
+    model: gemini-3.8-live-extended-thinking
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-argon:
+    model: gemini-4-argon
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-carbon:
+    model: gemini-4-carbon
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-hydrogen:
+    model: gemini-4-hydrogen
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-live:
+    model: gemini-4-live
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-live-translate:
+    model: gemini-4-live-translate
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-neon:
+    model: gemini-4-neon
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-decision-1:
+    model: gemini-decision-1
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-embedding-001:
+    model: gemini-embedding-001
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-embedding-2:
+    model: gemini-embedding-2
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-nano-banana-2.1:
+    model: gemini-nano-banana-2.1
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-omni-1.1-flash:
+    model: gemini-omni-1.1-flash
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-omni-1.2-flash:
+    model: gemini-omni-1.2-flash
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-robotics-er-1.6-preview:
+    model: gemini-robotics-er-1.6-preview
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-robotics-er-2-preview:
+    model: gemini-robotics-er-2-preview

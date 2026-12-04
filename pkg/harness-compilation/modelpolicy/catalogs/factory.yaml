@@ -217,6 +217,58 @@ models:
   openai/gpt-6.1-sol-ultrafast:
     model: gpt-6.1-sol-ultrafast
     reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  anthropic/claude-fable-5.2:
+    model: claude-fable-5.2
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  google/gemini-4-argon:
+    model: gemini-4-argon
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  google/gemini-4-carbon:
+    model: gemini-4-carbon
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  google/gemini-4-hydrogen:
+    model: gemini-4-hydrogen
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  google/gemini-4-neon:
+    model: gemini-4-neon
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  moonshot/kimi-k3.1-pro:
+    model: kimi-k3.1-pro
+    reasoning: {low: {effort: low}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.1-terra:
+    model: gpt-6.1-terra
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-astra:
+    model: gpt-6.2-astra
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-astra-fast:
+    model: gpt-6.2-astra-fast
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-astra-ultrafast:
+    model: gpt-6.2-astra-ultrafast
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-sol:
+    model: gpt-6.2-sol
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-sol-fast:
+    model: gpt-6.2-sol-fast
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
+  # TODO(model-catalog-drift): stub from https://docs.factory.ai/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-sol-ultrafast:
+    model: gpt-6.2-sol-ultrafast
+    reasoning: {low: {effort: low}, medium: {effort: medium}, high: {effort: high}}
 families:
   anthropic/sonnet:
     pin: anthropic/claude-sonnet-5

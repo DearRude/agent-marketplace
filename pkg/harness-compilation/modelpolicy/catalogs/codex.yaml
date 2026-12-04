@@ -67,3 +67,9 @@ models:
       high: {effort: high}
       xhigh: {effort: xhigh}
       max: {effort: max}
+  # TODO(model-catalog-drift): stub from https://developers.openai.com/codex/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-astra:
+    model: gpt-6.2-astra
+  # TODO(model-catalog-drift): stub from https://developers.openai.com/codex/models.md; verify native resource support and reasoning before merging.
+  openai/gpt-6.2-sol:
+    model: gpt-6.2-sol
