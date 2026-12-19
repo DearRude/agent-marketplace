@@ -71,6 +71,9 @@ models:
       high: {effort: high}
       xhigh: {effort: xhigh}
       max: {effort: max}
+  # TODO(model-catalog-drift): stub from https://platform.claude.com/docs/en/about-claude/models/overview.md; verify native resource support and reasoning before merging.
+  anthropic/claude-fable-5-2:
+    model: claude-fable-5-2
 families:
   anthropic/sonnet:
     model: sonnet

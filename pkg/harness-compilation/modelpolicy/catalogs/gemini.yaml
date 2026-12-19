@@ -35,3 +35,21 @@ models:
     model: gemini-3.5-flash-lite
   google/gemini-3.8-flash:
     model: gemini-3.8-flash
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-carbon:
+    model: gemini-4-carbon
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-live-translate:
+    model: gemini-4-live-translate
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-4-neon:
+    model: gemini-4-neon
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-helium:
+    model: gemini-helium
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-live-1:
+    model: gemini-live-1
+  # TODO(model-catalog-drift): stub from https://ai.google.dev/gemini-api/docs/models; verify native resource support and reasoning before merging.
+  google/gemini-live-duplex-1:
+    model: gemini-live-duplex-1
