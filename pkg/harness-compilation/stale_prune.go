@@ -21,27 +21,35 @@ var ErrStalePruneConflict = errors.New("stale output changed during pruning")
 // publish in a later transaction must pass these candidates back to
 // RevalidateStaleFileCandidate before removing them.
 type StaleFileCandidate struct {
-	Path    string
-	Info    fs.FileInfo
-	Digest  [sha256.Size]byte
+	Path   string
+	Info   fs.FileInfo
+	Digest [sha256.Size]byte
+	// id is the object identity read from a handle when discovery admitted the
+	// candidate. Identity comparisons use it instead of os.SameFile: on Windows
+	// a path-based FileInfo carries no comparable file ID.
+	id      fsboundary.Identity
 	parents []staleParentSnapshot
 }
 
 type staleParentSnapshot struct {
 	path string
 	info fs.FileInfo
+	id   fsboundary.Identity
 }
 
+// staleParentsUnchanged reports whether every captured parent directory is still
+// the directory object that discovery admitted. Each identity is read from a
+// handle at check time and compared by value.
 func staleParentsUnchanged(parents []staleParentSnapshot) (bool, error) {
 	for _, parent := range parents {
-		current, err := os.Lstat(parent.path)
+		current, err := fsboundary.LstatIdentity(parent.path)
 		if err != nil {
 			if os.IsNotExist(err) {
 				return false, nil
 			}
 			return false, err
 		}
-		if !current.IsDir() || current.Mode()&os.ModeSymlink != 0 || !os.SameFile(parent.info, current) {
+		if !current.Mode.IsDir() || current.Mode&os.ModeSymlink != 0 || !current.SameObject(parent.id) {
 			return false, nil
 		}
 	}
@@ -56,17 +64,17 @@ func RevalidateStaleFileCandidate(path string, candidate StaleFileCandidate) (bo
 	if err != nil || !parentsOK {
 		return false, err
 	}
-	current, err := os.Lstat(path)
+	current, err := fsboundary.LstatIdentity(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return false, nil
 		}
 		return false, err
 	}
-	if candidate.Info == nil || !candidate.Info.Mode().IsRegular() || !current.Mode().IsRegular() || !os.SameFile(candidate.Info, current) {
+	if !candidate.id.Mode.IsRegular() || !current.Mode.IsRegular() || !current.SameObject(candidate.id) {
 		return false, nil
 	}
-	digest, err := digestNoFollow(path, candidate.Info)
+	digest, err := digestNoFollow(path, candidate.id)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) || errors.Is(err, fsboundary.ErrGenerationConflict) {
 			return false, nil
@@ -76,7 +84,7 @@ func RevalidateStaleFileCandidate(path string, candidate StaleFileCandidate) (bo
 	if digest != candidate.Digest {
 		return false, nil
 	}
-	after, err := os.Lstat(path)
+	after, err := fsboundary.LstatIdentity(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return false, nil
@@ -87,7 +95,7 @@ func RevalidateStaleFileCandidate(path string, candidate StaleFileCandidate) (bo
 	if err != nil || !parentsOK {
 		return false, err
 	}
-	return after.Mode().IsRegular() && os.SameFile(current, after), nil
+	return after.Mode.IsRegular() && after.SameObject(current), nil
 }
 
 func digestOpenFile(file *os.File, expected fsboundary.Identity) ([sha256.Size]byte, error) {
@@ -114,10 +122,7 @@ func digestOpenFile(file *os.File, expected fsboundary.Identity) ([sha256.Size]b
 	return sha256.Sum256(data), nil
 }
 
-func digestNoFollow(path string, expected fs.FileInfo) (digest [sha256.Size]byte, err error) {
-	if expected == nil {
-		return digest, fsboundary.ErrGenerationConflict
-	}
+func digestNoFollow(path string, expected fsboundary.Identity) (digest [sha256.Size]byte, err error) {
 	absolute, err := filepath.Abs(path)
 	if err != nil {
 		return digest, err
@@ -134,10 +139,7 @@ func digestNoFollow(path string, expected fs.FileInfo) (digest [sha256.Size]byte
 	return digestCapturedNoFollow(root, filepath.Base(absolute), path, expected)
 }
 
-func digestCapturedNoFollow(parent *fsboundary.Dir, name, path string, expected fs.FileInfo) (digest [sha256.Size]byte, err error) {
-	if expected == nil {
-		return digest, fsboundary.ErrGenerationConflict
-	}
+func digestCapturedNoFollow(parent *fsboundary.Dir, name, path string, expected fsboundary.Identity) (digest [sha256.Size]byte, err error) {
 	file, opened, err := parent.OpenFile(name)
 	if err != nil {
 		return digest, err
@@ -147,13 +149,9 @@ func digestCapturedNoFollow(parent *fsboundary.Dir, name, path string, expected 
 			err = errors.Join(err, closeErr)
 		}
 	}()
-	original, err := fsboundary.FileInfoIdentity(expected)
-	if err != nil {
-		return digest, err
-	}
-	if !opened.SameState(original) {
+	if !opened.SameState(expected) {
 		return digest, fsboundary.ErrGenerationConflict
 	}
 	slog.Debug("SDK stale payload admitted", "path", path, "phase", "sdk-stale-read")
-	return digestOpenFile(file, original)
+	return digestOpenFile(file, expected)
 }

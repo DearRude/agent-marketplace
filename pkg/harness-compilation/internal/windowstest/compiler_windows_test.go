@@ -1,14 +1,9 @@
 package windowstest
 
 import (
-	"errors"
-	"io/fs"
-	"os"
-	"path/filepath"
 	"testing"
 	"testing/fstest"
 
-	"github.com/Adyen/agent-marketplace/internal/fsboundary"
 	hcc "github.com/Adyen/agent-marketplace/pkg/harness-compilation"
 )
 
@@ -35,45 +30,4 @@ func compileFixture(t *testing.T) *hcc.Result {
 // spec: harness-compilation/windows-in-memory-conversion-preserves-expected-artifacts
 func TestWindowsCompilerRoundTripsConvertedSkill(t *testing.T) {
 	compileFixture(t)
-}
-
-// spec: harness-compilation/windows-pruning-requests-refuse-before-output-mutation
-func TestWindowsCompilerRefusesPruningBeforeWrites(t *testing.T) {
-	result := compileFixture(t)
-	for _, tc := range []struct {
-		name string
-		opts []hcc.WriteOption
-	}{
-		{"explicit prune", []hcc.WriteOption{hcc.WithPruneStale(true)}},
-		{"sync mode", []hcc.WriteOption{hcc.WithWriteMode(hcc.WriteModeSync)}},
-		{"dry-run prune", []hcc.WriteOption{hcc.WithPruneStale(true), hcc.WithDryRun()}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			parent := t.TempDir()
-			output := filepath.Join(parent, "missing")
-			refuse := func(path string) {
-				t.Helper()
-				report, err := hcc.Materialize(result, path, tc.opts...)
-				if report != nil || !errors.Is(err, fsboundary.ErrUnsupportedPlatform) {
-					t.Fatalf("Materialize = %v, %v; want unsupported platform and no report", report, err)
-				}
-			}
-			refuse(output)
-			if _, err := os.Lstat(output); !errors.Is(err, fs.ErrNotExist) {
-				t.Fatalf("refusal created output root: %v", err)
-			}
-			stale := filepath.Join(parent, "stale.txt")
-			if err := os.WriteFile(stale, []byte("keep existing bytes"), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			refuse(parent)
-			if got, err := os.ReadFile(stale); err != nil || string(got) != "keep existing bytes" {
-				t.Fatalf("existing output changed: %q, %v", got, err)
-			}
-			entries, err := os.ReadDir(parent)
-			if err != nil || len(entries) != 1 || entries[0].Name() != "stale.txt" {
-				t.Fatalf("refusal changed the output namespace: %v, %v", entries, err)
-			}
-		})
-	}
 }

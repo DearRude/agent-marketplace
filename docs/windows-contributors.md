@@ -26,7 +26,7 @@ The declared native slices are:
 | Package | Required coverage |
 | --- | --- |
 | `pkg/marketplace/config` | OIDC session secret resolution from environment variables and bounded regular files, including invalid-input refusal. |
-| `pkg/harness-compilation/internal/windowstest` | Exact in-memory conversion of a Devin converted-command skill, ordinary SDK writes and overwrites, replacement refusal, and no-write refusal of unsupported pruning. Does not cover full Windows materialization parity. |
+| `pkg/harness-compilation/internal/windowstest` | Exact in-memory conversion of a Devin converted-command skill, ordinary SDK writes and overwrites, replacement refusal, and SDK stale-output pruning with replacement, hard-link, and empty-parent replacement refusals. Does not cover full Windows materialization or CLI parity. |
 | `pkg/harness-compilation/jsonc` | Shared-configuration JSON parsing, byte preservation and diagnostic paths. |
 | `internal/fsboundary` | NTFS containment and successful publication, junction and hard-link refusal, unchanged outside bytes, special filenames and streams, generation conflicts, source metadata, and rollback of only attempt-created empty directories. |
 | `internal/harness/internal/destinationpath` | Check and creation refuse a machine-scope root alias through the same capture path the harness uses, without touching its target. |
@@ -68,7 +68,7 @@ unexecuted or failed evidence is an open gap.
 | JSON configuration parsing | Baseline witnesses are part of the native Windows x64 check. Full CLI configuration parity is unproven. |
 | Public CLI and config | Unproven: command/flag success and refusals, v4 roots, includes, precedence, exit status, diagnostics and no unintended writes. |
 | Acquisition and transactions | Unproven: directory, Git and Marketplace acquisition, exact snapshots and locks, offline use, updates, rollback, crash recovery and shared-state interoperability. |
-| Filesystem and materialization | Boundary-only witnesses are declared above. End-to-end materialization, permissions/ACLs, backup, and safe prune remain unproven. |
+| Filesystem and materialization | Boundary-only witnesses are declared above. SDK stale-output pruning has native witnesses. End-to-end CLI materialization, permissions/ACLs, and backup remain unproven. |
 | Harness targets and resources | Unproven: every target, source layout, resource kind and scope; install, sync, drift, remove, conversion, plugin delivery and preservation of handwritten and owned entries. |
 | User interaction | Unproven: native real-terminal TUI journeys and redirected/non-interactive operation. |
 | Service and processes | Unproven: `serve`, shipped entry points, APIs, authentication, lifecycle, cancellation and subprocesses. |

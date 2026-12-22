@@ -106,7 +106,7 @@ func assertNoStage(t *testing.T, root string) {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), ".tmp-") {
+		if strings.HasPrefix(entry.Name(), ".tmp-") || strings.HasPrefix(entry.Name(), ".agent-marketplace-stale-") {
 			t.Errorf("unexpected staging directory: %s", entry.Name())
 		}
 	}
