@@ -112,6 +112,13 @@ func (d *Dir) Rename(oldName, newName string) error {
 	return d.rename(oldName, newName, true)
 }
 
+// RenameNoReplace renames the leaf oldName to newName within the captured
+// directory and refuses an existing newName. A missing oldName reports
+// fs.ErrNotExist; an occupied destination reports fs.ErrExist.
+func (d *Dir) RenameNoReplace(oldName, newName string) error {
+	return d.rename(oldName, newName, false)
+}
+
 func (d *Dir) rename(oldName, newName string, replace bool) error {
 	if err := validLeafName(oldName); err != nil {
 		return err

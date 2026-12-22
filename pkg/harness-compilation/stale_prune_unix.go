@@ -42,11 +42,11 @@ func removeStaleFileCandidate(path string, candidate StaleFileCandidate, beforeR
 		return false, err
 	}
 
-	quarantine, reservation, err := createStaleQuarantine(parentFD)
+	quarantine, reservation, reservationID, err := createStaleQuarantine(parentFD)
 	if quarantine == "" {
 		return false, err
 	}
-	reserved := StaleFileCandidate{Info: reservation, Digest: sha256.Sum256(nil)}
+	reserved := StaleFileCandidate{Info: reservation, id: reservationID, Digest: sha256.Sum256(nil)}
 	quarantineActive := true
 	defer func() {
 		if !quarantineActive {
@@ -125,47 +125,48 @@ func verifyStaleParentFD(parentFD int, candidate StaleFileCandidate, parentPath 
 	}
 	parentFile := os.NewFile(uintptr(duplicate), "stale-parent")
 	defer func() { _ = parentFile.Close() }()
-	parent, err := parentFile.Stat()
+	id, err := fsboundary.FileIdentity(parentFile)
 	if err != nil {
-		return fmt.Errorf("stat stale candidate parent: %w", err)
+		return fmt.Errorf("identify stale candidate parent: %w", err)
 	}
-	var expected fs.FileInfo
-	for _, snapshot := range candidate.parents {
-		if snapshot.path == parentPath {
-			expected = snapshot.info
+	var expected *staleParentSnapshot
+	for i := range candidate.parents {
+		if candidate.parents[i].path == parentPath {
+			expected = &candidate.parents[i]
 			break
 		}
 	}
-	if expected == nil || !parent.IsDir() || parent.Mode()&os.ModeSymlink != 0 || !os.SameFile(expected, parent) {
+	if expected == nil || !id.Mode.IsDir() || id.Mode&os.ModeSymlink != 0 || !id.SameObject(expected.id) {
 		return fmt.Errorf("%w: stale candidate parent changed", ErrStalePruneConflict)
 	}
 	return nil
 }
 
-func createStaleQuarantine(parentFD int) (string, fs.FileInfo, error) {
+func createStaleQuarantine(parentFD int) (string, fs.FileInfo, fsboundary.Identity, error) {
 	for range 32 {
 		var token [12]byte
 		if _, err := rand.Read(token[:]); err != nil {
-			return "", nil, fmt.Errorf("generate stale quarantine name: %w", err)
+			return "", nil, fsboundary.Identity{}, fmt.Errorf("generate stale quarantine name: %w", err)
 		}
 		name := ".agent-marketplace-stale-" + hex.EncodeToString(token[:])
 		fd, err := unix.Openat(parentFD, name, unix.O_CREAT|unix.O_EXCL|unix.O_RDWR|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0o600)
 		if err == nil {
 			file := os.NewFile(uintptr(fd), name)
 			info, inspectErr := file.Stat()
+			id, idErr := fsboundary.FileIdentity(file)
 			if closeErr := file.Close(); closeErr != nil {
 				inspectErr = errors.Join(inspectErr, closeErr)
 			}
-			if inspectErr != nil {
-				return name, info, inspectErr
+			if inspectErr != nil || idErr != nil {
+				return name, info, id, errors.Join(inspectErr, idErr)
 			}
-			return name, info, nil
+			return name, info, id, nil
 		}
 		if err != unix.EEXIST {
-			return "", nil, fmt.Errorf("create stale quarantine: %w", err)
+			return "", nil, fsboundary.Identity{}, fmt.Errorf("create stale quarantine: %w", err)
 		}
 	}
-	return "", nil, errors.New("create stale quarantine: exhausted unique names")
+	return "", nil, fsboundary.Identity{}, errors.New("create stale quarantine: exhausted unique names")
 }
 
 func staleCandidateFileMatches(parentFD int, name string, candidate StaleFileCandidate) (matches bool, err error) {
@@ -179,18 +180,14 @@ func staleCandidateFileMatches(parentFD int, name string, candidate StaleFileCan
 			err = errors.Join(err, closeErr)
 		}
 	}()
-	info, err := file.Stat()
+	id, err := fsboundary.FileIdentity(file)
 	if err != nil {
 		return false, err
 	}
-	if candidate.Info == nil || !info.Mode().IsRegular() || !os.SameFile(candidate.Info, info) {
+	if !id.Mode.IsRegular() || !id.SameObject(candidate.id) {
 		return false, nil
 	}
-	expected, err := fsboundary.FileInfoIdentity(info)
-	if err != nil {
-		return false, err
-	}
-	digest, err := digestOpenFile(file, expected)
+	digest, err := digestOpenFile(file, id)
 	if err != nil {
 		return false, err
 	}

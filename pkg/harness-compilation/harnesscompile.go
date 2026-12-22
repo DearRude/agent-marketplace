@@ -1151,7 +1151,7 @@ func Materialize(r *Result, outDir string, opts ...WriteOption) (report *WriteRe
 				}
 				return report, fmt.Errorf("harnesscompile.Materialize: remove stale file %q: %w", candidate.Path, err)
 			}
-			if cleanupErr := cleanEmptyDirs(root, native, outDir, filepath.Dir(filepath.FromSlash(candidate.Path)), candidate.parents); cleanupErr != nil {
+			if cleanupErr := cleanEmptyDirs(root, outDir, filepath.Dir(filepath.FromSlash(candidate.Path)), candidate.parents); cleanupErr != nil {
 				return report, cleanupErr
 			}
 		}
@@ -1504,8 +1504,8 @@ func findStaleFiles(outDir string, artifactPaths map[string]struct{}) (stale []S
 			err = errors.Join(err, closeErr)
 		}
 	}()
-	var walk func(*fsboundary.Dir, string, fs.FileInfo, []staleParentSnapshot) error
-	walk = func(directory *fsboundary.Dir, rel string, expected fs.FileInfo, ancestors []staleParentSnapshot) (err error) {
+	var walk func(*fsboundary.Dir, string, fsboundary.Identity, []staleParentSnapshot) error
+	walk = func(directory *fsboundary.Dir, rel string, expected fsboundary.Identity, ancestors []staleParentSnapshot) (err error) {
 		native, err := directory.NativeRoot()
 		if err != nil {
 			return err
@@ -1528,13 +1528,17 @@ func findStaleFiles(outDir string, artifactPaths map[string]struct{}) (stale []S
 		if err != nil {
 			return err
 		}
-		if !os.SameFile(expected, info) {
+		id, err := fsboundary.FileIdentity(file)
+		if err != nil {
+			return err
+		}
+		if !id.SameObject(expected) {
 			return fsboundary.ErrGenerationConflict
 		}
 		dirPath := filepath.Join(outDir, rel)
 		parents := make([]staleParentSnapshot, len(ancestors)+1)
 		copy(parents, ancestors)
-		parents[len(ancestors)] = staleParentSnapshot{path: dirPath, info: info}
+		parents[len(ancestors)] = staleParentSnapshot{path: dirPath, info: info, id: id}
 		slog.Debug("SDK stale directory admitted", "path", dirPath, "phase", "sdk-stale-directory")
 		unchanged, err := staleParentsUnchanged(parents)
 		if err != nil {
@@ -1564,7 +1568,12 @@ func findStaleFiles(outDir string, artifactPaths map[string]struct{}) (stale []S
 				if openErr != nil {
 					return openErr
 				}
-				walkErr := walk(child, childRel, childInfo, parents)
+				childID, idErr := directory.LeafIdentity(entry.Name())
+				if idErr != nil {
+					_ = child.Close()
+					return idErr
+				}
+				walkErr := walk(child, childRel, childID, parents)
 				if closeErr := child.Close(); closeErr != nil {
 					walkErr = errors.Join(walkErr, closeErr)
 				}
@@ -1580,12 +1589,19 @@ func findStaleFiles(outDir string, artifactPaths map[string]struct{}) (stale []S
 			if _, ok := artifactPaths[relSlash]; ok {
 				continue
 			}
-			candidate := StaleFileCandidate{Path: relSlash, Info: childInfo, parents: parents}
+			childID, idErr := directory.LeafIdentity(entry.Name())
+			if idErr != nil {
+				if errors.Is(idErr, fs.ErrNotExist) {
+					continue
+				}
+				return idErr
+			}
+			candidate := StaleFileCandidate{Path: relSlash, Info: childInfo, id: childID, parents: parents}
 			if childInfo.Mode().IsRegular() {
 				if staleDigestHook != nil {
 					staleDigestHook(childRel, "before")
 				}
-				candidate.Digest, err = digestCapturedNoFollow(directory, entry.Name(), filepath.Join(outDir, childRel), childInfo)
+				candidate.Digest, err = digestCapturedNoFollow(directory, entry.Name(), filepath.Join(outDir, childRel), childID)
 				if staleDigestHook != nil {
 					staleDigestHook(childRel, "after")
 				}
@@ -1610,11 +1626,7 @@ func findStaleFiles(outDir string, artifactPaths map[string]struct{}) (stale []S
 	if !root.Identity().SameObject(snapshot.id) {
 		return nil, fsboundary.ErrGenerationConflict
 	}
-	rootInfo, err := root.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if err := walk(root, ".", rootInfo, nil); err != nil {
+	if err := walk(root, ".", root.Identity(), nil); err != nil {
 		return nil, err
 	}
 	sort.Slice(stale, func(i, j int) bool { return stale[i].Path < stale[j].Path })
@@ -1625,7 +1637,7 @@ func findStaleFiles(outDir string, artifactPaths map[string]struct{}) (stale []S
 // upward, but only while each directory still has the inode captured during
 // stale discovery. This prevents a root or parent replacement from turning
 // post-prune cleanup into a deletion of a user's replacement tree.
-func cleanEmptyDirs(root *fsboundary.Dir, native *os.Root, outDir, relPath string, parents []staleParentSnapshot) error {
+func cleanEmptyDirs(root *fsboundary.Dir, outDir, relPath string, parents []staleParentSnapshot) error {
 	for rel := filepath.Clean(relPath); rel != "."; rel = filepath.Dir(rel) {
 		dirPath := filepath.Join(outDir, rel)
 		index := -1
@@ -1648,18 +1660,14 @@ func cleanEmptyDirs(root *fsboundary.Dir, native *os.Root, outDir, relPath strin
 					err = errors.Join(err, closeErr)
 				}
 			}()
-			info, err := parent.Stat()
-			if err != nil {
-				return false, err
-			}
-			if !os.SameFile(parents[index-1].info, info) {
+			if !parent.Identity().SameObject(parents[index-1].id) {
 				return false, fsboundary.ErrGenerationConflict
 			}
-			current, err := native.Lstat(rel)
+			current, err := fsboundary.LstatIdentity(dirPath)
 			if err != nil {
 				return false, errors.Join(fsboundary.ErrGenerationConflict, err)
 			}
-			if !current.IsDir() || !os.SameFile(parents[index].info, current) {
+			if !current.Mode.IsDir() || !current.SameObject(parents[index].id) {
 				return false, fsboundary.ErrGenerationConflict
 			}
 			slog.Debug("SDK stale empty parent admitted", "path", dirPath, "phase", "sdk-stale-empty-parent")

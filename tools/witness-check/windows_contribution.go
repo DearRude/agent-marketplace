@@ -23,9 +23,12 @@ var windowsPackages = []packageWitnesses{
 		"github.com/Adyen/agent-marketplace/pkg/harness-compilation/internal/windowstest",
 		[]string{
 			"TestWindowsCompilerRoundTripsConvertedSkill",
-			"TestWindowsCompilerRefusesPruningBeforeWrites",
 			"TestWindowsSDKMaterializeWithoutPruning",
 			"TestWindowsSDKMaterializeRefusesReplacedDestination",
+			"TestWindowsSDKPrunesStaleOutput",
+			"TestWindowsSDKPrunePreservesReplacedStalePayload",
+			"TestWindowsSDKPruneRefusesHardLinkedPayload",
+			"TestWindowsSDKPrunePreservesReplacedEmptyParent",
 		},
 	},
 	{
